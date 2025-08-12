@@ -1,0 +1,10 @@
+
+body.high-contrast {
+    background-color: #000 !important;        / Negro puro /
+    color: #fff !important;                    / Blanco puro /
+}
+.high-contrast .btn {
+    background-color: #333 !important;
+    border: 2px solid #ffff00 !important;   / Amarillo brillante /
+    color: #ffff00 !important;
+}

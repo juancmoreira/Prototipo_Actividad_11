@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub - Centro de Juegos Móviles</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #212529;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* High Contrast Mode */
+        body.high-contrast {
+            background-color: #000 !important;
+            color: #fff !important;
+        }
+
+        .high-contrast .card,
+        .high-contrast .simple-card {
+            background-color: #222 !important;
+            border: 2px solid #fff !important;
+            color: #fff !important;
+        }
+
+        .high-contrast .btn {
+            background-color: #333 !important;
+            border: 2px solid #ffff00 !important;
+            color: #ffff00 !important;
+        }
+
+        .high-contrast .form-control,
+        .high-contrast .form-select {
+            background-color: #222 !important;
+            border: 2px solid #fff !important;
+            color: #fff !important;
+        }
+
+        /* Simple components */
+        .simple-card {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .simple-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tab {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            margin: 0 0.25rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .nav-tab:hover, .nav-tab.active {
+            background-color: #0d6efd;
+            color: #ffffff;
+            border-color: #0d6efd;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #0d6efd;
+            display: block;
+        }
+
+        .game-item {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .game-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .genre-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background-color: #e9ecef;
+            color: #495057;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .genre-accion { background-color: #ffebee; color: #c62828; }
+        .genre-estrategia { background-color: #fff3e0; color: #ef6c00; }
+        .genre-puzzle { background-color: #f3e5f5; color: #7b1fa2; }
+        .genre-carreras { background-color: #e8f5e8; color: #2e7d32; }
+        .genre-aventura { background-color: #e3f2fd; color: #1565c0; }
+        .genre-deportes { background-color: #fff8e1; color: #f57f17; }
+
+        /* Accessibility */
+        .sr-only {
+            position: absolute;
+            left: -10000px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #0d6efd;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            z-index: 1000;
+            border-radius: 0 0 4px 0;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Page Management */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Form improvements */
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        /* Button improvements */
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .btn-success {
+            background-color: #198754;
+            border-color: #198754;
+        }
+
+        /* Simple animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .page.active {
+            animation: fadeIn 0.3s ease-in;
+        }
+    </style>
+</head>
+<body id="mainBody">
+    <!-- Skip to content link -->
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+    <!-- Header -->
+    <header class="container-fluid bg-white border-bottom py-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <h1 class="h3 mb-0 text-primary fw-bold">🎮 GameHub</h1>
+            
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn nav-tab" onclick="showPage('inicio')" accesskey="i" aria-label="Ir a inicio (Alt + I)">
+                    Inicio
+                </button>
+                <button class="btn nav-tab" onclick="showPage('login')" accesskey="l" aria-label="Ir a login (Alt + L)">
+                    Entrar
+                </button>
+                <button class="btn nav-tab" onclick="showPage('panel')" accesskey="p" aria-label="Ir a panel (Alt + P)">
+                    Mi Panel
+                </button>
+                <button class="btn btn-outline-secondary" id="toggleContrast" aria-label="Alternar alto contraste">
+                    Contraste
+                </button>
+                <button class="btn btn-outline-info" id="voiceButton" aria-label="Activar comandos por voz">
+                    🎤 Voz
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="container">
+        <!-- Página de Inicio -->
+        <section id="inicio" class="page active" aria-labelledby="inicio-title">
+            <div class="hero-section">
+                <h2 id="inicio-title" class="display-5 fw-bold mb-3" tabindex="0">
+                    Bienvenido a GameHub
+                </h2>
+                <p class="lead mb-4" tabindex="0">
+                    Tu centro personal para organizar y disfrutar tus juegos móviles favoritos
+                </p>
+                <button onclick="showPage('login')" class="btn btn-primary btn-lg me-3">
+                    Comenzar
+                </button>
+                <button onclick="showPage('panel')" class="btn btn-outline-primary btn-lg">
+                    Ver Panel
+                </button>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="simple-card p-4 text-center h-100">
+                        <div class="fs-2 mb-3">📱</div>
+                        <h3 class="h5">Gestión Simple</h3>
+                        <p class="text-muted">Organiza tus juegos de forma fácil y rápida</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="simple-card p-4 text-center h-100">
+                        <div class="fs-2 mb-3">♿</div>
+                        <h3 class="h5">Totalmente Accesible</h3>
+                        <p class="text-muted">Navegación por teclado, voz y lector de pantalla</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="simple-card p-4 text-center h-100">
+                        <div class="fs-2 mb-3">📊</div>
+                        <h3 class="h5">Seguimiento</h3>
+                        <p class="text-muted">Controla tu progreso y estadísticas de juego</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="simple-card p-4 mt-4">
+                <h3>Navegación Rápida</h3>
+                <div class="list-group list-group-flush">
+                    <a href="#" onclick="showPage('login')" class="list-group-item list-group-item-action" accesskey="l">
+                        🔐 Iniciar Sesión <span class="sr-only">(Alt + L)</span>
+                    </a>
+                    <a href="#" onclick="showPage('panel')" class="list-group-item list-group-item-action" accesskey="p">
+                        📊 Mi Panel <span class="sr-only">(Alt + P)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Login -->
+        <section id="login" class="page" aria-labelledby="login-title">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="simple-card p-4">
+                        <h2 id="login-title" class="text-center mb-4" tabindex="0">Iniciar Sesión</h2>
+                        
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Correo Electrónico *</label>
+                                <input 
+                                    type="email" 
+                                    class="form-control" 
+                                    id="email" 
+                                    required 
+                                    aria-describedby="email-error"
+                                    placeholder="ejemplo@correo.com"
+                                >
+                                <div class="text-danger mt-1" id="email-error" role="alert"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">Contraseña *</label>
+                                <input 
+                                    type="password" 
+                                    class="form-control" 
+                                    id="password" 
+                                    required 
+                                    minlength="8"
+                                    aria-describedby="password-error"
+                                    placeholder="Mínimo 8 caracteres"
+                                >
+                                <div class="text-danger mt-1" id="password-error" role="alert"></div>
+                            </div>
+
+                            <div class="alert alert-success d-none" id="login-success" role="status" aria-live="polite">
+                                ✅ Sesión iniciada correctamente. Redirigiendo...
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 mb-3">
+                                Iniciar Sesión
+                            </button>
+                            
+                            <div class="text-center">
+                                <a href="#" onclick="alert('Función en desarrollo'); return false;" class="text-decoration-none">
+                                    ¿Olvidaste tu contraseña?
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel de Control -->
+        <section id="panel" class="page" aria-labelledby="panel-title">
+            <h2 id="panel-title" class="mb-4" tabindex="0">Mi Panel de Juegos</h2>
+            
+            <!-- Estadísticas -->
+            <div class="row g-3 mb-4" role="region" aria-label="Estadísticas de juegos">
+                <div class="col-md-3">
+                    <div class="simple-card stat-card">
+                        <span class="stat-number" aria-label="15 juegos instalados">15</span>
+                        <small class="text-muted">Juegos Instalados</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="simple-card stat-card">
+                        <span class="stat-number text-success" aria-label="8 juegos completados">8</span>
+                        <small class="text-muted">Completados</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="simple-card stat-card">
+                        <span class="stat-number text-warning" aria-label="72 horas jugadas">72h</span>
+                        <small class="text-muted">Horas Jugadas</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="simple-card stat-card">
+                        <span class="stat-number text-info" aria-label="Nivel 18 alcanzado">18</span>
+                        <small class="text-muted">Nivel Gamer</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario Agregar Juego -->
+            <div class="simple-card p-4 mb-4">
+                <h3 class="mb-3">Agregar Nuevo Juego</h3>
+                
+                <form id="gameForm" onsubmit="handleNewGame(event)">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="gameName" class="form-label">Nombre del Juego *</label>
+                                <input 
+                                    type="text" 
+                                    class="form-control"
+                                    id="gameName" 
+                                    required 
+                                    aria-describedby="gameName-error"
+                                    placeholder="Ej: Call of Duty Mobile"
+                                >
+                                <div class="text-danger mt-1" id="gameName-error" role="alert"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="gameGenre" class="form-label">Género *</label>
+                                <select class="form-select" id="gameGenre" required>
+                                    <option value="">Selecciona género</option>
+                                    <option value="accion">Acción</option>
+                                    <option value="estrategia">Estrategia</option>
+                                    <option value="puzzle">Puzzle</option>
+                                    <option value="carreras">Carreras</option>
+                                    <option value="aventura">Aventura</option>
+                                    <option value="deportes">Deportes</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="gameNotes" class="form-label">Notas (opcional)</label>
+                        <textarea 
+                            class="form-control"
+                            id="gameNotes" 
+                            rows="3"
+                            placeholder="Agrega notas sobre el juego, estrategias o recordatorios"
+                        ></textarea>
+                    </div>
+
+                    <div class="alert alert-success d-none" id="game-success" role="status" aria-live="polite">
+                        ✅ Juego agregado exitosamente a tu colección
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Agregar Juego
+                    </button>
+                </form>
+            </div>
+
+            <!-- Lista de Juegos -->
+            <div class="simple-card p-4">
+                <h3 class="mb-3">Mis Juegos</h3>
+                <div id="gamesList" role="list" aria-label="Lista de juegos en tu colección">
+                    <div class="game-item" role="listitem">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="h6 mb-1">🏎️ Need for Speed</h4>
+                                <p class="text-muted mb-2">Carreras de alta velocidad con coches deportivos</p>
+                                <span class="genre-tag genre-carreras">Carreras</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-item" role="listitem">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="h6 mb-1">🧩 Tetris Classic</h4>
+                                <p class="text-muted mb-2">El clásico juego de puzzle que nunca pasa de moda</p>
+                                <span class="genre-tag genre-puzzle">Puzzle</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-item" role="listitem">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4 class="h6 mb-1">⚔️ Clash Royale</h4>
+                                <p class="text-muted mb-2">Estrategia en tiempo real con cartas coleccionables</p>
+                                <span class="genre-tag genre-estrategia">Estrategia</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="simple-card p-4 mt-4">
+                <h3 class="mb-3">Acciones Rápidas</h3>
+                <div class="list-group list-group-flush">
+                    <a href="#" onclick="focusGameForm()" class="list-group-item list-group-item-action" accesskey="n">
+                        🎮 Agregar Nuevo Juego <span class="sr-only">(Alt + N)</span>
+                    </a>
+                    <a href="#" onclick="showPage('inicio')" class="list-group-item list-group-item-action" accesskey="i">
+                        🏠 Volver al Inicio <span class="sr-only">(Alt + I)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="container text-center mt-5 py-4">
+        <div class="simple-card p-3">
+            <p class="mb-0 text-muted" tabindex="0">© 2025 GameHub - Centro de Juegos Móviles Accesible</p>
+        </div>
+    </footer>
+
+    <!-- Live announcements -->
+    <div aria-live="polite" aria-atomic="true" class="sr-only" id="announcements"></div>
+
+    <script>
+        // Navegación entre páginas
+        function showPage(pageId) {
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                
+                // Anunciar cambio de página
+                const announcements = document.getElementById('announcements');
+                const pageNames = {
+                    'inicio': 'página de inicio',
+                    'login': 'página de inicio de sesión',
+                    'panel': 'panel de control'
+                };
+                announcements.textContent = `Navegando a ${pageNames[pageId]}`;
+                
+                // Enfocar título
+                const title = targetPage.querySelector('h2');
+                if (title) {
+                    title.focus();
+                }
+            }
+        }
+
+        // Alto contraste
+        document.getElementById("toggleContrast").addEventListener("click", () => {
+            document.body.classList.toggle("high-contrast");
+            const announcements = document.getElementById('announcements');
+            const isActive = document.body.classList.contains("high-contrast");
+            announcements.textContent = isActive 
+                ? "Modo de alto contraste activado" 
+                : "Modo de alto contraste desactivado";
+        });
+
+        // Comandos por voz
+        const voiceCommands = {
+            "inicio": () => showPage('inicio'),
+            "entrar": () => showPage('login'),
+            "login": () => showPage('login'),
+            "panel": () => showPage('panel'),
+            "contraste": () => document.getElementById("toggleContrast").click(),
+            "nuevo juego": () => {
+                showPage('panel');
+                setTimeout(() => focusGameForm(), 500);
+            }
+        };
+
+        document.getElementById("voiceButton").addEventListener("click", () => {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.lang = "es-ES";
+                
+                recognition.onstart = () => {
+                    const announcements = document.getElementById('announcements');
+                    announcements.textContent = "Escuchando comando de voz...";
+                };
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript.toLowerCase();
+                    let commandFound = false;
+                    
+                    Object.keys(voiceCommands).forEach(cmd => {
+                        if (transcript.includes(cmd)) {
+                            voiceCommands[cmd]();
+                            commandFound = true;
+                            const announcements = document.getElementById('announcements');
+                            announcements.textContent = `Comando ejecutado: ${cmd}`;
+                        }
+                    });
+                    
+                    if (!commandFound) {
+                        const announcements = document.getElementById('announcements');
+                        announcements.textContent = "Comando no reconocido";
+                    }
+                };
+                
+                recognition.onerror = () => {
+                    const announcements = document.getElementById('announcements');
+                    announcements.textContent = "Error en el reconocimiento de voz";
+                };
+                
+                recognition.start();
+            } else {
+                alert("Tu navegador no soporta reconocimiento de voz");
+            }
+        });
+
+        // Atajos de teclado
+        document.addEventListener("keydown", (e) => {
+            if (e.altKey && e.key.toLowerCase() === "h") {
+                alert("Comandos disponibles: 'inicio', 'entrar', 'panel', 'contraste', 'nuevo juego'. Usa Alt + I/L/P/N para navegación rápida.");
+                e.preventDefault();
+            }
+        });
+
+        // Validación del formulario de login
+        function handleLogin(event) {
+            event.preventDefault();
+            let isValid = true;
+            
+            // Limpiar errores
+            document.querySelectorAll('.text-danger').forEach(error => {
+                error.textContent = '';
+            });
+            
+            // Validar email
+            const email = document.getElementById('email');
+            const emailError = document.getElementById('email-error');
+            if (!email.value) {
+                emailError.textContent = 'El correo electrónico es requerido';
+                isValid = false;
+            } else if (!email.value.includes('@')) {
+                emailError.textContent = 'Ingresa un correo válido';
+                isValid = false;
+            }
+            
+            // Validar contraseña
+            const password = document.getElementById('password');
+            const passwordError = document.getElementById('password-error');
+            if (!password.value) {
+                passwordError.textContent = 'La contraseña es requerida';
+                isValid = false;
+            } else if (password.value.length < 8) {
+                passwordError.textContent = 'La contraseña debe tener al menos 8 caracteres';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                const successMsg = document.getElementById('login-success');
+                successMsg.classList.remove('d-none');
+                
+                const announcements = document.getElementById('announcements');
+                announcements.textContent = "Inicio de sesión exitoso, redirigiendo al panel";
+                
+                setTimeout(() => {
+                    showPage('panel');
+                    successMsg.classList.add('d-none');
+                    document.getElementById('loginForm').reset();
+                }, 2000);
+            }
+        }
+
+        // Validación del formulario de juego
+        function handleNewGame(event) {
+            event.preventDefault();
+            let isValid = true;
+            
+            // Limpiar errores
+            document.querySelectorAll('.text-danger').forEach(error => {
+                error.textContent = '';
+            });
+            
+            // Validar nombre
+            const gameName = document.getElementById('gameName');
+            const nameError = document.getElementById('gameName-error');
+            if (!gameName.value) {
+                nameError.textContent = 'El nombre del juego es requerido';
+                isValid = false;
+            } else if (gameName.value.length < 2) {
+                nameError.textContent = 'El nombre debe tener al menos 2 caracteres';
+                isValid = false;
+            }
+            
+            // Validar género
+            const gameGenre = document.getElementById('gameGenre');
+            if (!gameGenre.value) {
+                isValid = false;
+            }
+            
+            if (isValid) {
+                const successMsg = document.getElementById('game-success');
+                successMsg.classList.remove('d-none');
+                
+                const announcements = document.getElementById('announcements');
+                announcements.textContent = "Nuevo juego agregado exitosamente";
+                
+                // Agregar juego a la lista
+                const gamesList = document.getElementById('gamesList');
+                const newGame = document.createElement('div');
+                newGame.className = 'game-item';
+                newGame.setAttribute('role', 'listitem');
+                
+                const genreClasses = {
+                    'accion': 'genre-accion',
+                    'estrategia': 'genre-estrategia',
+                    'puzzle': 'genre-puzzle',
+                    'carreras': 'genre-carreras',
+                    'aventura': 'genre-aventura',
+                    'deportes': 'genre-deportes'
+                };
+                
+                newGame.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h4 class="h6 mb-1">🎮 ${gameName.value}</h4>
+                            <p class="text-muted mb-2">${document.getElementById('gameNotes').value || 'Sin notas adicionales'}</p>
+                            <span class="genre-tag ${genreClasses[gameGenre.value]}">${gameGenre.options[gameGenre.selectedIndex].text}</span>
+                        </div>
+                    </div>
+                `;
+                
+                gamesList.insertBefore(newGame, gamesList.firstChild);
+                
+                setTimeout(() => {
+                    successMsg.classList.add('d-none');
+                    document.getElementById('gameForm').reset();
+                }, 3000);
+            }
+        }
+
+        // Función para enfocar el formulario
+        function focusGameForm() {
+            showPage('panel');
+            setTimeout(() => {
+                document.getElementById('gameName').focus();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
